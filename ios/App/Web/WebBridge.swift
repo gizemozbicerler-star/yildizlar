@@ -6,6 +6,10 @@ import WebKit
 /// Yerli: bitince window.__nativeDone('paint'|'puzzle') çağrılır (yıldızı web verir ve eşitler).
 @MainActor
 final class WebBridge: NSObject, ObservableObject {
+    struct VideoItem: Identifiable {
+        let id: String
+    }
+
     struct Screen: Identifiable {
         enum Kind: String { case paint, puzzle }
         let id = UUID()
@@ -15,6 +19,7 @@ final class WebBridge: NSObject, ObservableObject {
     }
 
     @Published var screen: Screen?
+    @Published var video: VideoItem?
     weak var webView: WKWebView?
     private var pendingDone: String?
 
@@ -36,6 +41,11 @@ final class WebBridge: NSObject, ObservableObject {
     func finish(_ done: Bool) {
         if done, let s = screen { pendingDone = s.kind.rawValue }
         screen = nil
+    }
+
+    func playVideo(_ id: String) {
+        guard screen == nil else { return }
+        video = VideoItem(id: id)
     }
 
     func screenClosed() {

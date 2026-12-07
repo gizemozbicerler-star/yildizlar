@@ -8,7 +8,7 @@ struct WebShell: UIViewRepresentable {
 
     @ObservedObject var bridge: WebBridge
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(bridge: bridge) }
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -43,6 +43,11 @@ struct WebShell: UIViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         weak var webView: WKWebView?
+        weak var bridge: WebBridge?
+
+        init(bridge: WebBridge) {
+            self.bridge = bridge
+        }
 
         @objc func refresh(_ rc: UIRefreshControl) {
             webView?.load(URLRequest(url: WebShell.home))
@@ -56,6 +61,11 @@ struct WebShell: UIViewRepresentable {
             let scheme = url.scheme ?? ""
             if ["about", "data", "blob", "javascript"].contains(scheme) { return decisionHandler(.allow) }
             let mainFrame = action.targetFrame?.isMainFrame ?? false
+            // Şarkı oynatıcısı (YouTube gömülü) → tam ekran uygulama içi oynatıcı.
+            if !mainFrame, let id = url.youTubeEmbedID {
+                bridge?.playVideo(id)
+                return decisionHandler(.cancel)
+            }
             if mainFrame && url.host != WebShell.host {
                 UIApplication.shared.open(url)
                 return decisionHandler(.cancel)
