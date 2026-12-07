@@ -59,10 +59,11 @@ struct WebShell: UIViewRepresentable {
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.allow) }
             let scheme = url.scheme ?? ""
-            if ["about", "data", "blob", "javascript"].contains(scheme) { return decisionHandler(.allow) }
             let mainFrame = action.targetFrame?.isMainFrame ?? false
-            // Şarkı oynatıcısı (YouTube gömülü) → tam ekran uygulama içi oynatıcı.
-            if !mainFrame, let id = url.youTubeEmbedID {
+            NavLog.write("nav main=\(mainFrame) \(url.absoluteString.prefix(200))")
+            if ["about", "data", "blob", "javascript"].contains(scheme) { return decisionHandler(.allow) }
+            // Şarkı (YouTube: gömülü, watch, youtu.be, shorts) → tam ekran uygulama içi oynatıcı.
+            if let id = url.youTubeVideoID {
                 bridge?.playVideo(id)
                 return decisionHandler(.cancel)
             }
@@ -76,7 +77,10 @@ struct WebShell: UIViewRepresentable {
         // window.open / target=_blank
         func webView(_ wv: WKWebView, createWebViewWith cfg: WKWebViewConfiguration,
                      for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if let url = action.request.url { UIApplication.shared.open(url) }
+            if let url = action.request.url {
+                NavLog.write("popup \(url.absoluteString.prefix(200))")
+                if let id = url.youTubeVideoID { bridge?.playVideo(id) } else { UIApplication.shared.open(url) }
+            }
             return nil
         }
 

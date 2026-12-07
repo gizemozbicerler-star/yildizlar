@@ -19,9 +19,6 @@ struct RootView: View {
         WebShell(bridge: bridge)
             .ignoresSafeArea(.container, edges: .bottom)
             .background(Color(red: 1, green: 0.973, blue: 0.925))
-            .fullScreenCover(item: $bridge.video) { v in
-                VideoScreen(videoID: v.id) { bridge.video = nil }
-            }
             .fullScreenCover(item: $bridge.screen, onDismiss: bridge.screenClosed) { screen in
                 switch screen.kind {
                 case .paint:
@@ -30,6 +27,10 @@ struct RootView: View {
                     PuzzleScreen(pages: screen.pages, theme: screen.theme) { bridge.finish($0) }
                 }
             }
+        }
+        // Ayrı görünümde: aynı görünümde iki fullScreenCover birbirini engelleyebiliyor.
+        .fullScreenCover(item: $bridge.video) { v in
+            VideoScreen(videoID: v.id) { bridge.video = nil }
         }
     }
 }

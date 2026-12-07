@@ -44,7 +44,8 @@ final class WebBridge: NSObject, ObservableObject {
     }
 
     func playVideo(_ id: String) {
-        guard screen == nil else { return }
+        NavLog.write("playVideo \(id) screen=\(screen != nil) video=\(video != nil)")
+        guard screen == nil, video == nil else { return }
         video = VideoItem(id: id)
     }
 

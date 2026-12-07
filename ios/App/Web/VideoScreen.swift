@@ -65,10 +65,39 @@ struct YouTubePage: UIViewRepresentable {
 }
 
 extension URL {
-    /// youtube(-nocookie).com/embed/ID → ID
-    var youTubeEmbedID: String? {
-        guard let h = host, h.contains("youtube"), path.hasPrefix("/embed/") else { return nil }
-        let id = String(path.dropFirst("/embed/".count).prefix(11))
-        return id.count == 11 ? id : nil
+    /// YouTube adresinden video kimliği: /embed/ID, /watch?v=ID, youtu.be/ID, /shorts/ID, /live/ID
+    var youTubeVideoID: String? {
+        guard let h = host?.lowercased() else { return nil }
+        let valid: (String) -> String? = { raw in
+            let id = String(raw.prefix(11))
+            guard id.count == 11, id != "videoseries",
+                  id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else { return nil }
+            return id
+        }
+        if h == "youtu.be" || h.hasSuffix(".youtu.be") {
+            return valid(String(path.dropFirst()))
+        }
+        guard h.contains("youtube") else { return nil }
+        for prefix in ["/embed/", "/shorts/", "/live/", "/v/"] where path.hasPrefix(prefix) {
+            return valid(String(path.dropFirst(prefix.count)))
+        }
+        if path == "/watch",
+           let v = URLComponents(url: self, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "v" })?.value {
+            return valid(v)
+        }
+        return nil
+    }
+}
+
+/// Teşhis için: uygulamanın Documents klasörüne gezinme kaydı (son ~200 satır).
+enum NavLog {
+    static let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("nav.log")
+    static func write(_ line: String) {
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        var lines = ((try? String(contentsOf: url, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+        lines.append("\(stamp) \(line)")
+        if lines.count > 200 { lines.removeFirst(lines.count - 200) }
+        try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 }
