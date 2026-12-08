@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rutin Yıldızları</title>
+<title>Orovi</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Yıldızlar">
+<meta name="apple-mobile-web-app-title" content="Orovi">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#173a8f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,7 +26,7 @@ button{font:inherit;font-weight:700;background:#173a8f;color:#fff;border:0;borde
 </style>
 </head>
 <body>
-<div class="box" id="box"><div class="star">⭐</div><h1>Rutin Yıldızları</h1><p class="note" id="st">Açılıyor…</p></div>
+<div class="box" id="box"><div class="star"><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;display:block;margin:0 auto"></div><h1>Orovi</h1><p class="note" id="st">Açılıyor…</p></div>
 <script>
 (()=>{
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -41,7 +41,7 @@ async function unwrap(pw){const w=await(await fetch('key.json',{cache:'no-cache'
 async function dec(K,url,o){const r=await fetch(url,o);if(!r.ok)throw new Error(url);const x=new Uint8Array(await r.arrayBuffer());
  const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(0,12)},K,x.slice(12));
  return await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-function ask(m){box.innerHTML='<div class="star">⭐</div><h1>Rutin Yıldızları</h1><p class="note">Aile şifresini bir kez yaz, bu cihaz hatırlar.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Aile şifresi"><button id="go">Aç</button><div class="msg" id="m"></div>';
+function ask(m){box.innerHTML='<div class="star"><img src="icon-192.png" alt="" style="width:96px;height:96px;border-radius:22px;display:block;margin:0 auto"></div><h1>Orovi</h1><p class="note">Aile şifresini bir kez yaz, bu cihaz hatırlar.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Aile şifresi"><button id="go">Aç</button><div class="msg" id="m"></div>';
  const pw=document.getElementById('pw'),go=document.getElementById('go'),mm=document.getElementById('m');if(m)mm.textContent=m;
  const f=async()=>{const v=pw.value.trim().toLowerCase();if(!v)return;go.disabled=true;mm.textContent='Kontrol ediliyor…';
   try{await unwrap(v);start()}catch(e){go.disabled=false;mm.textContent='Şifre tutmadı, bir daha dene.'}};
